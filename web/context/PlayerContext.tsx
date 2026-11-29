@@ -24,6 +24,9 @@ interface PlayerContextProps {
     volume: number;
     isMuted: boolean;
     outputMode: OutputMode;
+    bookmarks: Station[];
+    isBookmarked: (station: Station) => boolean;
+    toggleBookmark: (station: Station) => void;
     play: (station: Station) => Promise<void>;
     stop: () => Promise<void>;
     togglePlayPause: () => Promise<void>;
@@ -34,6 +37,7 @@ interface PlayerContextProps {
 
 const PlayerContext = createContext<PlayerContextProps | undefined>(undefined);
 const OUTPUT_MODE_KEY = 'cyancast_output_mode';
+const BOOKMARKS_KEY = 'cyancast_bookmarks';
 
 export function PlayerProvider({ children }: { children: ReactNode }) {
     const [currentStation, setCurrentStation] = useState<Station | null>(null);
@@ -42,6 +46,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const [volume, setVolume] = useState(50);
     const [isMuted, setIsMuted] = useState(false);
     const [outputMode, setOutputMode] = useState<OutputMode>('server');
+    const [bookmarks, setBookmarks] = useState<Station[]>([]);
 
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const hlsRef = useRef<Hls | null>(null);
@@ -54,8 +59,25 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             if (savedMode === 'server' || savedMode === 'client') {
                 setOutputMode(savedMode);
             }
+            
+            // Load saved bookmarks from localStorage
+            const savedBookmarks = localStorage.getItem(BOOKMARKS_KEY);
+            if (savedBookmarks) {
+                try {
+                    setBookmarks(JSON.parse(savedBookmarks));
+                } catch (e) {
+                    console.error('Failed to parse bookmarks from localStorage', e);
+                }
+            }
         }
     }, []);
+
+    // Save bookmarks to localStorage whenever they change
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks));
+        }
+    }, [bookmarks]);
 
     // Set initial volume on server-side MPV
     useEffect(() => {
@@ -307,6 +329,29 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         }
     }, [outputMode, isPlaying, currentStation, cleanupHls, playClientAudio]);
 
+    // Bookmark functions
+    const isBookmarked = useCallback((station: Station): boolean => {
+        return bookmarks.some(bookmark => bookmark.stationuuid === station.stationuuid);
+    }, [bookmarks]);
+
+    const toggleBookmark = useCallback((station: Station): void => {
+        setBookmarks(prevBookmarks => {
+            const isCurrentlyBookmarked = prevBookmarks.some(
+                bookmark => bookmark.stationuuid === station.stationuuid
+            );
+            
+            if (isCurrentlyBookmarked) {
+                // Remove bookmark
+                return prevBookmarks.filter(
+                    bookmark => bookmark.stationuuid !== station.stationuuid
+                );
+            } else {
+                // Add bookmark
+                return [...prevBookmarks, station];
+            }
+        });
+    }, []);
+
     return (
         <PlayerContext.Provider
             value={{
@@ -316,6 +361,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
                 volume,
                 isMuted,
                 outputMode,
+                bookmarks,
+                isBookmarked,
+                toggleBookmark,
                 play,
                 stop,
                 togglePlayPause,

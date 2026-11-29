@@ -2,6 +2,7 @@
 
 import React, { memo } from 'react';
 import { Station, usePlayer } from '@/context/PlayerContext';
+import BookmarkButton from '@/components/bookmarks/BookmarkButton';
 import styles from './StationCard.module.css';
 
 const fallbackSvg = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="none"><circle cx="50" cy="50" r="50" fill="%230b0c10"/><path d="M40 30l30 20-30 20V30z" fill="%230ff"/></svg>`;
@@ -48,6 +49,9 @@ const StationCard = memo(({ station, index = 0 }: StationCardProps) => {
         {tags.map((tag, i) => (
           <span key={i} className={styles.tag}>{tag}</span>
         ))}
+      </div>
+      <div className={styles.bookmarkContainer}>
+        <BookmarkButton station={station} />
       </div>
     </div>
   );
