@@ -10,6 +10,23 @@ export default function Home() {
   const { bookmarks } = usePlayer();
   const [view, setView] = useState<'search' | 'bookmarks'>('search');
 
+  const viewToggle = (
+    <div className={styles.viewToggle}>
+      <button
+        className={`${styles.toggleButton} ${view === 'search' ? styles.active : ''}`}
+        onClick={() => setView('search')}
+      >
+        Search
+      </button>
+      <button
+        className={`${styles.toggleButton} ${view === 'bookmarks' ? styles.active : ''}`}
+        onClick={() => setView('bookmarks')}
+      >
+        Bookmarks ({bookmarks.length})
+      </button>
+    </div>
+  );
+
   return (
     <main className={styles.main}>
       {/* Hero Banner Section */}
@@ -25,23 +42,14 @@ export default function Home() {
         Stream the vibe. Feel the beat.
       </p>
 
-      {/* View Toggle */}
-      <div className={styles.viewToggle}>
-        <button
-          className={`${styles.toggleButton} ${view === 'search' ? styles.active : ''}`}
-          onClick={() => setView('search')}
-        >
-          Search
-        </button>
-        <button
-          className={`${styles.toggleButton} ${view === 'bookmarks' ? styles.active : ''}`}
-          onClick={() => setView('bookmarks')}
-        >
-          Bookmarks ({bookmarks.length})
-        </button>
-      </div>
-
-      {view === 'search' ? <RadioSearch /> : <BookmarksPanel />}
+      {view === 'search' ? (
+        <RadioSearch controls={viewToggle} />
+      ) : (
+        <>
+          {viewToggle}
+          <BookmarksPanel />
+        </>
+      )}
 
     </main>
   );
