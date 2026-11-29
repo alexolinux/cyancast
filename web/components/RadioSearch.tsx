@@ -5,7 +5,7 @@ import { Station } from '@/context/PlayerContext';
 import StationCard from './StationCard';
 import styles from './RadioSearch.module.css';
 
-export default function RadioSearch() {
+export default function RadioSearch({ controls }: { controls?: React.ReactNode }) {
   const [query, setQuery] = useState('');
   const [stations, setStations] = useState<Station[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -81,6 +81,8 @@ export default function RadioSearch() {
           </button>
         </div>
       </form>
+
+      {controls && <div className={styles.controls}>{controls}</div>}
       
       {/* Results count */}
       <div aria-live="polite" className={styles.srOnly}>

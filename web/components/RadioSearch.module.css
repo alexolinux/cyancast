@@ -21,6 +21,14 @@
     max-width: 540px;
 }
 
+.controls {
+    margin: -12px 0;
+}
+
+.controls > div {
+    margin-bottom: 0;
+}
+
 .searchButton {
     position: absolute;
     right: 6px;
