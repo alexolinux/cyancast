@@ -1,0 +1,46 @@
+.bookmarkButton {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  z-index: 10;
+}
+
+.bookmarkButton:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+}
+
+.bookmarkButton.bookmarked {
+  background: rgba(255, 193, 7, 0.3);
+}
+
+.bookmarkButton.bookmarked:hover {
+  background: rgba(255, 193, 7, 0.4);
+}
+
+.bookmarkButton svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  transition: all 0.2s ease;
+}
+
+.bookmarkButton.bookmarked svg {
+  fill: #ffc107;
+  stroke: #ffc107;
+}
+
+.bookmarkButton:not(.bookmarked) svg {
+  fill: transparent;
+  stroke: var(--text-primary);
+}

@@ -1,10 +1,17 @@
+'use client';
+
+import React, { useState } from 'react';
 import RadioSearch from '@/components/RadioSearch';
+import BookmarksPanel from '@/components/bookmarks/BookmarksPanel';
+import { usePlayer } from '@/context/PlayerContext';
 import styles from './page.module.css';
 
 export default function Home() {
+  const { bookmarks } = usePlayer();
+  const [view, setView] = useState<'search' | 'bookmarks'>('search');
+
   return (
     <main className={styles.main}>
-      
       {/* Hero Banner Section */}
       <div className={styles.hero}>
         <img 
@@ -13,12 +20,28 @@ export default function Home() {
           className={styles.logo}
         />
       </div>
-      
+
       <p className={styles.tagline}>
         Stream the vibe. Feel the beat.
       </p>
 
-      <RadioSearch />
+      {/* View Toggle */}
+      <div className={styles.viewToggle}>
+        <button
+          className={`${styles.toggleButton} ${view === 'search' ? styles.active : ''}`}
+          onClick={() => setView('search')}
+        >
+          Search
+        </button>
+        <button
+          className={`${styles.toggleButton} ${view === 'bookmarks' ? styles.active : ''}`}
+          onClick={() => setView('bookmarks')}
+        >
+          Bookmarks ({bookmarks.length})
+        </button>
+      </div>
+
+      {view === 'search' ? <RadioSearch /> : <BookmarksPanel />}
 
     </main>
   );
