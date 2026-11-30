@@ -24,7 +24,7 @@ The application utilizes a strict separation of layers into two microservices (c
 
 Simply clone the directory to your Desktop or Raspberry Pi and spin up the stack with a single Docker command. All environment injection, folder permissions, and PulseAudio ID permissions are handled through dynamic `variables` injected into the compose orchestration.
 
-```bash
+```shell
 docker compose up -d --build
 ```
 
@@ -63,4 +63,3 @@ This project was created for personal exploration and Home Lab use only.
 Copyright (c) 2026 Alex Mendes
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
-
