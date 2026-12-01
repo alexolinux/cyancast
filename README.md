@@ -6,7 +6,7 @@ CyanCast 📻 is a personal project for finding and playing web radios. Initiall
 
 ## 🚀 Architecture and Technologies
 
-The application utilizes a strict separation of layers into two microservices (containers) via `docker-compose`:
+The application separates the web UI, audio player, and bookmark storage into services managed by `docker-compose`:
 
 1.  **Web App (`cyancast_app`)**:
     *   **Next.js 14** (App Router). Serving the search Frontend and the Premium Glassmorphism interface with the modern "Mesh Gradient".
@@ -17,6 +17,11 @@ The application utilizes a strict separation of layers into two microservices (c
     *   **Headless** container running entirely on `debian:bookworm-slim` (Compatible with x86_64 Desktop processors or ARM64 Raspberry Pi).
     *   The audio engine is `mpv` configured to receive commands directly from a pure UNIX socket (`/tmp/mpv/socket/mpv.sock`).
     *   Direct connection to the Host's PulseAudio (The audio is played on the host machine, fully supporting local Bluetooth outputs).
+
+3.  **Bookmarks database (`cyancast_bookmarks_db`)**:
+    *   A small Python HTTP service stores favourite station details in SQLite.
+    *   The database lives in the persistent `bookmarks_data` Docker volume, so it remains available across devices and container rebuilds.
+    *   The Next.js app proxies bookmark requests to this service; no database port is exposed publicly.
 
 ---
 

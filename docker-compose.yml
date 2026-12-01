@@ -14,6 +14,7 @@ services:
     environment:
       - NODE_ENV=production
       - HOSTNAME=0.0.0.0
+      - BOOKMARKS_API_URL=http://bookmarks-db:8080
     command: sh -c "npm run build && npm start"
     restart: always
 
@@ -29,3 +30,15 @@ services:
     environment:
       - PULSE_SERVER=unix:/run/user/1000/pulse/native
     restart: always
+
+  bookmarks-db:
+    container_name: cyancast_bookmarks_db
+    build:
+      context: ./bookmarks_db
+      dockerfile: Dockerfile
+    volumes:
+      - bookmarks_data:/data
+    restart: always
+
+volumes:
+  bookmarks_data:

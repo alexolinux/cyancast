@@ -26,7 +26,7 @@ interface PlayerContextProps {
     outputMode: OutputMode;
     bookmarks: Station[];
     isBookmarked: (station: Station) => boolean;
-    toggleBookmark: (station: Station) => void;
+    toggleBookmark: (station: Station) => Promise<void>;
     play: (station: Station) => Promise<void>;
     stop: () => Promise<void>;
     togglePlayPause: () => Promise<void>;
@@ -60,24 +60,40 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
                 setOutputMode(savedMode);
             }
             
-            // Load saved bookmarks from localStorage
-            const savedBookmarks = localStorage.getItem(BOOKMARKS_KEY);
-            if (savedBookmarks) {
-                try {
-                    setBookmarks(JSON.parse(savedBookmarks));
-                } catch (e) {
-                    console.error('Failed to parse bookmarks from localStorage', e);
-                }
-            }
         }
     }, []);
 
-    // Save bookmarks to localStorage whenever they change
+    // Load the shared bookmark list and migrate any existing browser-only bookmarks once.
     useEffect(() => {
-        if (typeof window !== 'undefined') {
-            localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks));
-        }
-    }, [bookmarks]);
+        let cancelled = false;
+        (async () => {
+            try {
+                const response = await fetch('/api/bookmarks', { cache: 'no-store' });
+                if (!response.ok) throw new Error('Bookmark service unavailable');
+                let saved: Station[] = await response.json();
+                if (saved.length === 0) {
+                    const legacy = localStorage.getItem(BOOKMARKS_KEY);
+                    if (legacy) {
+                        try {
+                            const oldBookmarks: Station[] = JSON.parse(legacy);
+                            if (Array.isArray(oldBookmarks) && oldBookmarks.length) {
+                                const results = await Promise.all(oldBookmarks.map(station => fetch('/api/bookmarks', {
+                                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(station),
+                                })));
+                                if (results.every(result => result.ok)) saved = oldBookmarks;
+                            }
+                        } catch (error) {
+                            console.error('Failed to migrate browser bookmarks', error);
+                        }
+                    }
+                }
+                if (!cancelled) setBookmarks(saved);
+            } catch (error) {
+                console.error('Failed to load bookmarks', error);
+            }
+        })();
+        return () => { cancelled = true; };
+    }, []);
 
     // Set initial volume on server-side MPV
     useEffect(() => {
@@ -334,23 +350,22 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         return bookmarks.some(bookmark => bookmark.stationuuid === station.stationuuid);
     }, [bookmarks]);
 
-    const toggleBookmark = useCallback((station: Station): void => {
-        setBookmarks(prevBookmarks => {
-            const isCurrentlyBookmarked = prevBookmarks.some(
-                bookmark => bookmark.stationuuid === station.stationuuid
-            );
-            
-            if (isCurrentlyBookmarked) {
-                // Remove bookmark
-                return prevBookmarks.filter(
-                    bookmark => bookmark.stationuuid !== station.stationuuid
-                );
-            } else {
-                // Add bookmark
-                return [...prevBookmarks, station];
-            }
-        });
-    }, []);
+    const toggleBookmark = useCallback(async (station: Station): Promise<void> => {
+        const wasBookmarked = bookmarks.some(bookmark => bookmark.stationuuid === station.stationuuid);
+        const previous = bookmarks;
+        setBookmarks(wasBookmarked
+            ? bookmarks.filter(bookmark => bookmark.stationuuid !== station.stationuuid)
+            : [...bookmarks, station]);
+        try {
+            const response = wasBookmarked
+                ? await fetch(`/api/bookmarks/${encodeURIComponent(station.stationuuid)}`, { method: 'DELETE' })
+                : await fetch('/api/bookmarks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(station) });
+            if (!response.ok) throw new Error('Bookmark service unavailable');
+        } catch (error) {
+            console.error('Failed to update bookmark', error);
+            setBookmarks(previous);
+        }
+    }, [bookmarks]);
 
     return (
         <PlayerContext.Provider
