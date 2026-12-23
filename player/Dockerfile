@@ -5,6 +5,7 @@ RUN apt-get update && \
     mpv \
     socat \
     pulseaudio \
+    libasound2-plugin-bluez \
     && rm -rf /var/lib/apt/lists/*
 
-ENTRYPOINT ["mpv", "--idle=yes", "--input-ipc-server=/tmp/mpv/socket/mpv.sock", "--no-video"]
+ENTRYPOINT ["sh", "-c", "exec mpv --idle=yes --input-ipc-server=/tmp/mpv/socket/mpv.sock --no-video ${MPV_EXTRA_ARGS:-}"]

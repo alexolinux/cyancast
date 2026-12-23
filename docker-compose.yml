@@ -29,6 +29,7 @@ services:
       - ${XDG_RUNTIME_DIR:-/run/user/1000}/pulse/native:/run/user/1000/pulse/native
     environment:
       - PULSE_SERVER=unix:/run/user/1000/pulse/native
+      - MPV_EXTRA_ARGS=${MPV_EXTRA_ARGS:-}
     restart: always
 
   bookmarks-db:
