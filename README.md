@@ -27,13 +27,45 @@ The application separates the web UI, audio player, and bookmark storage into se
 
 ## 🎧 Setup and How to Run
 
-Simply clone the directory to your Desktop or Raspberry Pi and spin up the stack with a single Docker command. All environment injection, folder permissions, and PulseAudio ID permissions are handled through dynamic `variables` injected into the compose orchestration.
+### Option 1: Desktop / Linux with PulseAudio (or PipeWire-Pulse)
 
-```bash
-docker compose up -d --build
-```
+1. If your host user `UID`/`GID` is not `1000` (or if you cloned as `root`), copy `.env.example` to `.env` and set your user IDs so the containers have write permissions on `./web` and `./data`:
+   ```bash
+   cp .env.example .env
+   # Set UID, GID, and XDG_RUNTIME_DIR in .env (e.g. UID=$(id -u), GID=$(id -g))
+   ```
 
-The `app` container will spin up, download all packages, execute the final Next.js `build`, and then make the virtual radio available at the url:
+2. Spin up the stack:
+   ```bash
+   docker compose up -d --build
+   ```
+
+### Option 2: Headless Raspberry Pi / DietPi with Bluetooth Audio (BlueALSA)
+
+On minimal headless systems without PulseAudio, you can route `cyancast_player` directly to the host's BlueALSA daemon:
+
+1. **Host prerequisites**: ensure `bluez-alsa-utils` is installed, your Bluetooth speaker is paired/connected, and your user belongs to the `audio` group (check its GID with `getent group audio`, typically `29`).
+2. **Create `.env`** from `.env.example` with your `UID`, `GID`, and your speaker's Bluetooth MAC address:
+   ```env
+   UID=1001
+   GID=1001
+   MPV_EXTRA_ARGS=--ao=alsa --audio-device=alsa/bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp
+   ```
+3. **Create a local `docker-compose.override.yml`** (ignored by Git) to pass the host D-Bus socket and `audio` group GID to `player`:
+   ```yaml
+   services:
+     player:
+       group_add:
+         - "29"
+       volumes:
+         - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket
+   ```
+4. **Build and start**:
+   ```bash
+   docker compose up -d --build
+   ```
+
+The `app` container will spin up, execute the Next.js `build`, and make the web interface available at:
 `http://YOUR_IP_OR_LOCALHOST:3000`
 
 ---
