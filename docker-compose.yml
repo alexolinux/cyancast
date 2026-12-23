@@ -26,9 +26,9 @@ services:
     user: "${UID:-1001}:${GID:-1001}"
     volumes:
       - ./data/mpv_socket:/tmp/mpv/socket
-      - ${XDG_RUNTIME_DIR:-/run/user/1000}/pulse/native:/run/user/1000/pulse/native
+      - ${XDG_RUNTIME_DIR:-/run/user/${UID:-1001}}/pulse/native:/run/user/${UID:-1001}/pulse/native
     environment:
-      - PULSE_SERVER=unix:/run/user/1000/pulse/native
+      - PULSE_SERVER=unix:/run/user/${UID:-1001}/pulse/native
       - MPV_EXTRA_ARGS=${MPV_EXTRA_ARGS:-}
     restart: always
 
