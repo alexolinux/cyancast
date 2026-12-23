@@ -45,11 +45,11 @@ The application separates the web UI, audio player, and bookmark storage into se
 On minimal headless systems without PulseAudio, you can route `cyancast_player` directly to the host's BlueALSA daemon:
 
 1. **Host prerequisites**: ensure `bluez-alsa-utils` is installed, your Bluetooth speaker is paired/connected, and your user belongs to the `audio` group (check its GID with `getent group audio`, typically `29`).
-2. **Create `.env`** from `.env.example` with your `UID`, `GID` (`id -u` / `id -g`), and your speaker's Bluetooth MAC address:
+2. **Create `.env`** from `.env.example` with your `UID`, `GID` (`id -u` / `id -g`), and `MPV_EXTRA_ARGS` (omitting `DEV=` lets BlueALSA automatically use whichever A2DP device is currently connected):
    ```env
    UID=<your-uid>
    GID=<your-gid>
-   MPV_EXTRA_ARGS=--ao=alsa --audio-device=alsa/bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp
+   MPV_EXTRA_ARGS=--ao=alsa --audio-device=alsa/bluealsa:PROFILE=a2dp
    ```
 3. **Create a local `docker-compose.override.yml`** (ignored by Git) to pass the host D-Bus socket and `audio` group GID (from `getent group audio`) to `player`:
    ```yaml
