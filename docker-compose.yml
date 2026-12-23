@@ -4,7 +4,7 @@ services:
     build:
       context: ./web
       dockerfile: Dockerfile
-    user: "${UID:-1000}:${GID:-1000}"
+    user: "${UID:-1001}:${GID:-1001}"
     ports:
       - "3000:3000"
     volumes:
@@ -23,7 +23,7 @@ services:
     build:
       context: ./player
       dockerfile: Dockerfile
-    user: "${UID:-1000}:${GID:-1000}"
+    user: "${UID:-1001}:${GID:-1001}"
     volumes:
       - ./data/mpv_socket:/tmp/mpv/socket
       - ${XDG_RUNTIME_DIR:-/run/user/1000}/pulse/native:/run/user/1000/pulse/native
